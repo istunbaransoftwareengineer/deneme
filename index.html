@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Odak Atolyesi</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" class="icon-sprite">
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"></path>
+      </symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24">
+        <path d="M7 5h4v14H7zM13 5h4v14h-4z"></path>
+      </symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24">
+        <path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.68V3H9.68L7.76 4.92A10 10 0 1 1 2 12z"></path>
+      </symbol>
+      <symbol id="icon-save" viewBox="0 0 24 24">
+        <path d="M5 3h12l2 2v16H5zM7 5v5h9V5zM8 16h8v3H8z"></path>
+      </symbol>
+      <symbol id="icon-mute" viewBox="0 0 24 24">
+        <path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 4M21 9l-4 4"></path>
+      </symbol>
+      <symbol id="icon-sound" viewBox="0 0 24 24">
+        <path d="M4 9h4l5-4v14l-5-4H4zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"></path>
+      </symbol>
+      <symbol id="icon-clear" viewBox="0 0 24 24">
+        <path d="M6 7h12M9 7V5h6v2M9 10v8M15 10v8M8 7l1 14h6l1-14"></path>
+      </symbol>
+    </svg>
+
+    <canvas id="field" class="field" aria-hidden="true"></canvas>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel"></p>
+          <h1>Odak Atolyesi</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-pill" id="saveState">Hazir</span>
+          <button class="icon-button" id="saveNow" type="button" aria-label="Kaydet" title="Kaydet">
+            <svg><use href="#icon-save"></use></svg>
+          </button>
+          <button class="icon-button danger" id="clearAll" type="button" aria-label="Temizle" title="Temizle">
+            <svg><use href="#icon-clear"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="layout">
+        <section class="intent-area" aria-labelledby="intentTitle">
+          <div class="section-heading">
+            <h2 id="intentTitle">Bugunun merkezi</h2>
+            <span id="completionText">0/3</span>
+          </div>
+
+          <label class="intent-input">
+            <span>Niyet</span>
+            <textarea id="intent" rows="4" maxlength="180" placeholder="Bugun asil onemli olan..."></textarea>
+          </label>
+
+          <div class="priority-list" id="priorityList" aria-label="Oncelikler">
+            <article class="priority-item">
+              <label class="check-wrap" aria-label="Birinci oncelik tamamlandi">
+                <input type="checkbox" data-task-check="0" />
+                <span></span>
+              </label>
+              <input data-task-text="0" maxlength="64" placeholder="Birinci oncelik" />
+              <select data-task-weight="0" aria-label="Etki">
+                <option value="1">Sade</option>
+                <option value="2">Derin</option>
+                <option value="3">Cesur</option>
+              </select>
+            </article>
+            <article class="priority-item">
+              <label class="check-wrap" aria-label="Ikinci oncelik tamamlandi">
+                <input type="checkbox" data-task-check="1" />
+                <span></span>
+              </label>
+              <input data-task-text="1" maxlength="64" placeholder="Ikinci oncelik" />
+              <select data-task-weight="1" aria-label="Etki">
+                <option value="1">Sade</option>
+                <option value="2">Derin</option>
+                <option value="3">Cesur</option>
+              </select>
+            </article>
+            <article class="priority-item">
+              <label class="check-wrap" aria-label="Ucuncu oncelik tamamlandi">
+                <input type="checkbox" data-task-check="2" />
+                <span></span>
+              </label>
+              <input data-task-text="2" maxlength="64" placeholder="Ucuncu oncelik" />
+              <select data-task-weight="2" aria-label="Etki">
+                <option value="1">Sade</option>
+                <option value="2">Derin</option>
+                <option value="3">Cesur</option>
+              </select>
+            </article>
+          </div>
+
+          <div class="mood-row" aria-label="Tempo">
+            <button type="button" data-mood="calm" class="mood active">Sakin</button>
+            <button type="button" data-mood="steady" class="mood">Net</button>
+            <button type="button" data-mood="bright" class="mood">Canli</button>
+          </div>
+        </section>
+
+        <section class="focus-area" aria-labelledby="timerTitle">
+          <div class="timer-shell">
+            <div class="timer-ring" style="--timer-progress: 0">
+              <div class="timer-face">
+                <p id="timerTitle">Odak</p>
+                <strong id="timeDisplay">25:00</strong>
+                <span id="phaseText">Baslamaya hazir</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="segmented" role="tablist" aria-label="Mod">
+              <button type="button" class="active" data-mode="focus">Odak</button>
+              <button type="button" data-mode="short">Ara</button>
+              <button type="button" data-mode="long">Derin ara</button>
+            </div>
+
+            <div class="button-row">
+              <button class="main-action" id="toggleTimer" type="button" aria-label="Baslat" title="Baslat">
+                <svg><use href="#icon-play"></use></svg>
+              </button>
+              <button class="icon-button" id="resetTimer" type="button" aria-label="Sifirla" title="Sifirla">
+                <svg><use href="#icon-reset"></use></svg>
+              </button>
+              <button class="icon-button" id="soundToggle" type="button" aria-label="Ses" title="Ses">
+                <svg><use href="#icon-mute"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="dial-grid">
+            <label>
+              <span>Odak dk</span>
+              <input id="focusMinutes" type="number" min="5" max="90" value="25" />
+            </label>
+            <label>
+              <span>Ara dk</span>
+              <input id="shortMinutes" type="number" min="1" max="30" value="5" />
+            </label>
+            <label>
+              <span>Ritim</span>
+              <input id="intensity" type="range" min="1" max="10" value="6" />
+            </label>
+          </div>
+        </section>
+
+        <section class="reflection-area" aria-labelledby="reflectionTitle">
+          <div class="section-heading">
+            <h2 id="reflectionTitle">Kapanis</h2>
+            <span id="flowScore">0%</span>
+          </div>
+          <label class="reflection-input">
+            <span>Not</span>
+            <textarea id="reflection" rows="6" maxlength="320" placeholder="Bugunden kalan iz..."></textarea>
+          </label>
+          <div class="meter" aria-hidden="true">
+            <span id="meterFill"></span>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
