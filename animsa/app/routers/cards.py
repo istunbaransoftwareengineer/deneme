@@ -71,7 +71,7 @@ def update_card(
 
 
 @router.delete("/api/cards/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_card(card_id: int, db: DbSession, user: CurrentUser) -> None:
+def delete_card(card_id: int, db: DbSession, user: CurrentUser):
     card = get_owned_card(card_id, db, user)
     db.delete(card)
     db.commit()

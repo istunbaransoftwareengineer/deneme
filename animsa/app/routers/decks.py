@@ -93,7 +93,7 @@ def update_deck(
 
 
 @router.delete("/{deck_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_deck(deck_id: int, db: DbSession, user: CurrentUser) -> None:
+def delete_deck(deck_id: int, db: DbSession, user: CurrentUser):
     deck = get_owned_deck(deck_id, db, user)
     db.delete(deck)
     db.commit()
