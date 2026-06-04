@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # ÜRETİMDE mutlaka güçlü, gizli bir değerle değiştirin.
+      ANIMSA_SECRET_KEY: "lutfen-bu-degeri-degistirin"
+      ANIMSA_DATABASE_URL: "sqlite:////data/animsa.db"
+    volumes:
+      - animsa-data:/data
+    restart: unless-stopped
+
+volumes:
+  animsa-data:
