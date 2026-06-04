@@ -1,0 +1,36 @@
+name: Anımsa CI
+
+on:
+  push:
+    paths:
+      - "animsa/**"
+      - ".github/workflows/animsa-ci.yml"
+  pull_request:
+    paths:
+      - "animsa/**"
+      - ".github/workflows/animsa-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: animsa
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: animsa/requirements-dev.txt
+
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check app tests
+
+      - name: Testler (pytest)
+        run: pytest

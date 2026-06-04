@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anımsa — Aralıklı Tekrar</title>
+    <meta
+      name="description"
+      content="Aralıklı tekrar (SM-2) ile kalıcı öğrenme platformu."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+  </head>
+  <body>
+    <!-- ─────────────── Giriş / Kayıt ─────────────── -->
+    <main id="auth-view" class="auth-view">
+      <section class="auth-card">
+        <div class="brand">
+          <span class="brand-mark">🧠</span>
+          <h1>Anımsa</h1>
+        </div>
+        <p class="tagline">Aralıklı tekrarla, unutmadan öğren.</p>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="login" type="button">Giriş Yap</button>
+          <button class="tab" data-tab="register" type="button">Kayıt Ol</button>
+        </div>
+
+        <form id="auth-form" autocomplete="on">
+          <label>
+            <span>E-posta</span>
+            <input id="auth-email" type="email" required placeholder="ornek@eposta.com" />
+          </label>
+          <label>
+            <span>Parola</span>
+            <input
+              id="auth-password"
+              type="password"
+              required
+              minlength="8"
+              placeholder="En az 8 karakter"
+            />
+          </label>
+          <p id="auth-error" class="error" hidden></p>
+          <button id="auth-submit" class="primary" type="submit">Giriş Yap</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- ─────────────── Uygulama ─────────────── -->
+    <div id="app-view" class="app-view" hidden>
+      <header class="topbar">
+        <div class="brand small">
+          <span class="brand-mark">🧠</span>
+          <strong>Anımsa</strong>
+        </div>
+        <div class="topbar-right">
+          <span id="user-email" class="user-email"></span>
+          <button id="logout-btn" class="ghost" type="button">Çıkış</button>
+        </div>
+      </header>
+
+      <!-- İstatistikler -->
+      <section class="stats-grid" id="stats-grid">
+        <article class="stat"><span class="stat-value" id="stat-decks">0</span><span class="stat-label">Deste</span></article>
+        <article class="stat"><span class="stat-value" id="stat-cards">0</span><span class="stat-label">Kart</span></article>
+        <article class="stat accent"><span class="stat-value" id="stat-due">0</span><span class="stat-label">Bugün tekrar</span></article>
+        <article class="stat"><span class="stat-value" id="stat-accuracy">%0</span><span class="stat-label">Doğruluk</span></article>
+      </section>
+
+      <section class="panel chart-panel">
+        <h2>Son 7 gün</h2>
+        <div class="chart" id="chart" aria-label="Son 7 günün tekrar grafiği"></div>
+      </section>
+
+      <!-- Desteler -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Destelerim</h2>
+        </div>
+        <form id="deck-form" class="inline-form">
+          <input id="deck-name" type="text" required maxlength="120" placeholder="Yeni deste adı (ör. İngilizce B2)" />
+          <input id="deck-desc" type="text" maxlength="500" placeholder="Açıklama (isteğe bağlı)" />
+          <button class="primary" type="submit">Ekle</button>
+        </form>
+        <div id="deck-list" class="deck-list"></div>
+        <p id="deck-empty" class="empty" hidden>Henüz desten yok. Yukarıdan ilk desteni oluştur.</p>
+      </section>
+    </div>
+
+    <!-- ─────────────── Kart Yönetimi (modal) ─────────────── -->
+    <div id="manage-modal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="manage-title">Kartlar</h2>
+          <button class="ghost" data-close-modal type="button">Kapat</button>
+        </div>
+        <form id="card-form" class="card-form">
+          <textarea id="card-front" required maxlength="2000" rows="2" placeholder="Ön yüz (soru)"></textarea>
+          <textarea id="card-back" required maxlength="2000" rows="2" placeholder="Arka yüz (cevap)"></textarea>
+          <button class="primary" type="submit">Kart Ekle</button>
+        </form>
+        <div id="card-list" class="card-list"></div>
+      </div>
+    </div>
+
+    <!-- ─────────────── Çalışma Oturumu (modal) ─────────────── -->
+    <div id="study-modal" class="modal" hidden>
+      <div class="modal-card study">
+        <div class="modal-head">
+          <h2 id="study-title">Çalışma</h2>
+          <button class="ghost" data-close-modal type="button">Bitir</button>
+        </div>
+        <div class="study-progress"><span id="study-progress-text">0 kart kaldı</span></div>
+
+        <div id="study-stage" class="study-stage">
+          <div class="flashcard" id="flashcard">
+            <p class="face-label">SORU</p>
+            <p class="face-text" id="card-front-text"></p>
+            <hr id="card-divider" hidden />
+            <p class="face-label answer" id="answer-label" hidden>CEVAP</p>
+            <p class="face-text answer" id="card-back-text" hidden></p>
+          </div>
+
+          <button id="show-answer-btn" class="primary wide" type="button">Cevabı Göster</button>
+
+          <div id="rating-buttons" class="rating-buttons" hidden>
+            <button class="rate rate-again" data-quality="1" type="button"><strong>Tekrar</strong><small>&lt; 1 gün</small></button>
+            <button class="rate rate-hard" data-quality="3" type="button"><strong>Zor</strong><small id="hint-hard"></small></button>
+            <button class="rate rate-good" data-quality="4" type="button"><strong>İyi</strong><small id="hint-good"></small></button>
+            <button class="rate rate-easy" data-quality="5" type="button"><strong>Kolay</strong><small id="hint-easy"></small></button>
+          </div>
+        </div>
+
+        <div id="study-done" class="study-done" hidden>
+          <p class="done-emoji">🎉</p>
+          <p>Bu deste için bugünlük tüm kartları tamamladın!</p>
+          <button class="primary" data-close-modal type="button">Harika</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

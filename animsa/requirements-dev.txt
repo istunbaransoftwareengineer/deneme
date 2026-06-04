@@ -1,0 +1,6 @@
+-r requirements.txt
+
+# Geliştirme ve test araçları
+pytest>=8.0
+httpx>=0.27
+ruff>=0.5
